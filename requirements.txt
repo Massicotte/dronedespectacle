@@ -1,0 +1,7 @@
+numpy>=1.24
+opencv-contrib-python>=4.8
+websockets>=12.0
+requests>=2.31
+inputs>=0.5
+python-dotenv>=1.0
+pytest>=8.0
