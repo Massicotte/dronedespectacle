@@ -104,3 +104,16 @@ recherche), `l` = atterrissage, `m` = autopilote on/off, `Espace` = failsafe, `q
 ```bash
 python -m pytest tests/ -q
 ```
+
+## Lancement en un clic
+
+Double-cliquez sur **start.bat** (Windows) ou **start.command** (macOS) — ou `./start.sh` sur Linux.
+Le lanceur `launcher.py` fait tout :
+
+1. crée le venv et installe les dépendances (turbodrone inclus, cloné automatiquement si absent) ;
+2. vous demande une seule fois votre modèle de drone et écrit les `.env` ;
+3. démarre le backend turbodrone ;
+4. lance l enrôlement de votre visage si nécessaire ;
+5. démarre le pilotage.
+
+Pré-requis : drone allumé, PC connecté au WiFi du drone, gamepad branché, Python 3.10+ et git installés.
