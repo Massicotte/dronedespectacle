@@ -32,6 +32,7 @@ class DroneLink:
         self._thread = threading.Thread(target=self._ws_loop, daemon=True, name="drone-ws")
 
         self.link_lost = False
+        self._last_no_ws_log = 0.0
         self.on_link_lost: Optional[Callable[[], None]] = None
         self.on_link_restored: Optional[Callable[[], None]] = None
 
@@ -50,6 +51,10 @@ class DroneLink:
     def send(self, message: dict) -> bool:
         with self._ws_lock:
             if self._ws is None:
+                now = time.time()
+                if now - self._last_no_ws_log > 5.0:
+                    logger.warning("[link] Backend pas encore connecté, commande ignorée.")
+                    self._last_no_ws_log = now
                 return False
             try:
                 self._ws.send(json.dumps(message))

@@ -53,9 +53,16 @@ class FaceRecognizer:
                 images.append(cv2.resize(img[y:y + h, x:x + w], (100, 100)))
                 labels.append(0)
         if len(images) >= 5:
-            self.model = cv2.face.LBPHFaceRecognizer_create()
-            self.model.train(images, np.array(labels))
-            self.trained = True
+            try:
+                self.model = cv2.face.LBPHFaceRecognizer_create()
+                self.model.train(images, np.array(labels))
+                self.trained = True
+            except AttributeError:
+                print("ERREUR : OpenCV sans module 'face' (contrib).")
+                print("Lancez :  pip uninstall -y opencv-python opencv-python-headless")
+                print("puis :    pip install --force-reinstall --no-deps opencv-contrib-python")
+                print("-> La reconnaissance propre à votre visage est désactivée ;")
+                print("   l'autopilote suivra n'importe quel visage détecté.")
 
     def detect(self, frame: np.ndarray, recognize: bool = True) -> list:
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)

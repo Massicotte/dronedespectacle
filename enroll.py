@@ -35,13 +35,18 @@ def main():
         video.start()
         cap = None
         print(f"Flux vidéo du drone: {cfg.mjpeg_url} (backend turbodrone requis)")
+        print("Attente du flux vidéo... (drone allumé, PC connecté à son WiFi,")
+        print("backend démarré, sinon Ctrl+C et relancez start.bat)")
     else:
         cap = cv2.VideoCapture(0)
         video = None
         print("Webcam locale.")
 
     print(f"Placez votre visage bien en face, tourné légèrement à chaque capture. "
-          f"{args.count} photos seront prises.")
+          f"{args.count} photos seront prises. Vitesse recommandée : ~1 photo/seconde.")
+
+    import numpy as np
+    waiting = np.zeros((480, 640, 3), dtype=np.uint8)
 
     saved = 0
     while saved < args.count:
@@ -55,9 +60,14 @@ def main():
                 time.sleep(0.1)
                 continue
 
-        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        faces = cascade.detectMultiScale(gray, 1.2, 5, minSize=(60, 60))
-        disp = frame.copy()
+        if frame is None:
+            frame = None
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame is not None else None
+        faces = cascade.detectMultiScale(gray, 1.2, 5, minSize=(60, 60)) if gray is not None else []
+        disp = frame.copy() if frame is not None else waiting.copy()
+        if frame is None:
+            cv2.putText(disp, "Attente du flux video...", (180, 240),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
         for (x, y, w, h) in faces:
             cv2.rectangle(disp, (x, y), (x + w, y + h), (0, 255, 0), 2)
         cv2.putText(disp, f"{saved}/{args.count}", (10, 30),
@@ -67,7 +77,7 @@ def main():
         if key == ord("q"):
             break
 
-        if len(faces) > 0:
+        if len(faces) > 0 and key != ord("q"):
             x, y, w, h = max(faces, key=lambda f: f[2] * f[3])
             face = cv2.resize(gray[y:y + h, x:x + w], (100, 100))
             path = os.path.join(cfg.face_data_dir, f"owner_{int(time.time())}_{saved}.jpg")

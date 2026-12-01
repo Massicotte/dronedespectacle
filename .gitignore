@@ -2,5 +2,6 @@
 venv/
 __pycache__/
 data/
+turbodrone/
 *.pyc
 .pytest_cache/

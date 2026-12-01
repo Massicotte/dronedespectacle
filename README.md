@@ -1,119 +1,118 @@
 # DroneDeSpectacle
 
 Pilote autonome pour drone à WiFi « toy » compatibles [Turbodrone](https://github.com/marshallrichards/turbodrone).
-Au démarrage, le drone décolle à ~30 cm, tourne lentement sur lui-même à la recherche
+Au décollage, le drone monte à ~30 cm, tourne lentement sur lui-même à la recherche
 du visage de son propriétaire, le recentre dans le cadre et le suit. Vous pouvez
 reprendre la main à tout moment au gamepad branché à votre PC, et tout arrêter
-instantanément avec le bouton failsafe. Si le WiFi tombe, le drone est stoppé.
+instantanément avec le bouton failsafe. Si le WiFi tombe pendant le vol, le drone
+reçoit un arrêt d'urgence.
 
-## Fonctionnalités
+## Lancement étape par étape
 
-- **Reconnaissance faciale** (détection Haar + reconnaissance LBPH via OpenCV) : le drone
-  ne suit que *votre* visage, enrôlé au préalable.
-- **Recherche** : rotation lente à basse altitude jusqu'à détection.
-- **Suivi** : centrage horizontal du visage dans le cadre (yaw), correction verticale douce
-  (throttle) et maintien de distance (pitch selon la taille du visage).
-- **Ré-acquisition** : si le visage sort du cadre, rotation dans la direction de sortie
-  pour vous retrouver, puis retour en mode recherche.
-- **Reprise manuelle** : bouger les sticks du gamepad suspend l'autopilote immédiatement ;
-  il reprend automatiquement après ~1,5 s d'inactivité (configurable), ou via le bouton dédié.
-- **Failsafe** : bouton gamepad (par défaut BTN 8) ou touche `Espace` → arrêt d'urgence instantané.
-- **Watchdog WiFi** : le drone est pingé en continu ; en cas de perte de lien en vol,
-  un `estop` est envoyé immédiatement. Les drones de la famille Turbodrone coupent
-  aussi leurs moteurs d'eux-mêmes quelques secondes après la perte du signal de contrôle.
+### Ce qu'il faut (une seule fois)
 
-## Prérequis
+1. **Python 3.10+** : [python.org/downloads](https://www.python.org/downloads/)
+   — sous Windows, **cochez « Add Python to PATH »** pendant l'installation.
+2. **Git** : [git-scm.com](https://git-scm.com/download/win) (installation par défaut).
+3. Un **gamepad** branché au PC (manette Xbox/PS4/PS5 ou générique).
+4. Un **drone compatible Turbodrone** : S20/S29/Hiturbo/Plegble (s2x),
+   V88/D16/GT3/K417 (wifi_uav), M10/E88/E99 (cooingdv), X69 (LG)…
 
-1. Un drone compatible Turbodrone (S20/S29, V88/D16, K417, M10, X69…) et une clé WiFi.
-2. [Turbodrone](https://github.com/marshallrichards/turbodrone) cloné sur votre PC.
-3. Python 3.10+, Node.js non requis (seul le backend turbodrone est utilisé).
+### Les 4 étapes
 
-## Installation
+**Étape 1 — Télécharger le projet** (dans PowerShell ou l'invite de commandes) :
 
-```bash
+```powershell
+cd $HOME                  # ou où vous voulez
 git clone https://github.com/Massicotte/dronedespectacle
 cd dronedespectacle
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
 ```
 
-Adaptez `.env` : `DRONE_IP` (ex. `172.16.10.1` pour s2x, `192.168.169.1` pour wifi_uav),
-les URLs du backend, et le mappage des axes/boutons de votre gamepad
-(`GAMEPAD_YAW_AXIS`, `FAILSAFE_BUTTON`, …).
+**Étape 2 — Allumer le drone et connecter le PC à son WiFi**
+- Allumez le drone : il diffuse son propre réseau WiFi (nom du type `BRAND-MODEL-XXXXXX`).
+- Sur le PC, connectez-vous à ce réseau (comme pour une box, mot de passe souvent
+  indiqué dans la notice — souvent vide).
+- Branchez le gamepad.
 
-## Utilisation
+**Étape 3 — Double-cliquez `start.bat`** (Windows) — `start.command` (macOS), `./start.sh` (Linux).
+Depuis un terminal : `.\start.bat` dans PowerShell.
 
-**1. Allumez le drone, connectez le PC à son réseau WiFi, lancez le backend turbodrone :**
+Le lanceur fait tout automatiquement :
+1. crée l'environnement Python et installe les dépendances ;
+2. télécharge Turbodrone si vous ne l'avez pas ;
+3. vous demande **une seule fois** votre modèle de drone (menu 1-6) ;
+4. démarre le backend et attend le flux vidéo du drone ;
+5. si votre visage n'est pas encore enrôlé : lance l'enrôlement (~30 photos,
+   bougez légèrement la tête entre chaque) ;
+6. démarre le pilotage.
 
-```bash
-cd turbodrone/backend
-python -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-# pour un S20/S29 :
-echo "DRONE_TYPE=s2x" > .env
-uvicorn web_server:app --host 127.0.0.1 --port 8000
-```
+**Étape 4 — Voler**
 
-**2. Enrôlez votre visage** (une seule fois, ~30 photos) :
+La fenêtre vidéo s'ouvre :
 
-```bash
-python enroll.py --source drone --count 30
-```
-
-**3. Décollez** :
-
-```bash
-python main.py
-```
-
-Dans la fenêtre vidéo : `t` = décollage (le drone monte à ~30 cm et commence sa
-recherche), `l` = atterrissage, `m` = autopilote on/off, `Espace` = failsafe, `q` = quitter.
-
-### Gamepad
-
-| Action | Effet |
+| Touche / bouton | Action |
 |---|---|
-| Bouger un stick | Contrôle manuel immédiat (priorité sur l'autopilote) |
-| `FAILSAFE_BUTTON` (déf. 8) | Arrêt d'urgence instantané |
-| `AUTOPILOT_BUTTON` (déf. 9) | Active/désactive l'autopilote |
-| Sticks relâchés | L'autopilote reprend après `MANUAL_RESUME_DELAY` |
+| `t` | **Décollage** : ~30 cm, puis rotation lente à la recherche de votre visage |
+| (auto) | Visage trouvé → centrage dans le cadre et suivi |
+| (auto) | Visage sorti du cadre → rotation dans la direction de sortie pour vous retrouver |
+| Sticks du gamepad | **Contrôle manuel immédiat**, prioritaire sur l'autopilote |
+| Sticks relâchés | L'autopilote reprend après ~1,5 s |
+| Bouton 10 (START/OPTIONS) | **FAILSAFE** : arrêt d'urgence instantané |
+| `Espace` | FAILSAFE au clavier |
+| Bouton 9 (SELECT/SHARE) | Autopilote on/off |
+| `l` | Atterrissage |
+| `m` | Autopilote on/off au clavier |
+| `q` | Quitter |
+
+Après un failsafe, relancez `start.bat` pour pouvoir voler à nouveau (sécurité volontaire).
+
+## En cas de problème
+
+| Symptôme | Solution |
+|---|---|
+| « Python introuvable » | Réinstallez Python en cochant *Add Python to PATH* |
+| Le backend ne démarre pas | Drone allumé ? PC connecté au WiFi **du drone** ? Port 8000 déjà pris ? |
+| « PAS DE VIDEO » à l'écran | PC pas connecté au WiFi du drone, ou drone pas allumé |
+| Le drone tourne à l'envers en suivi | Mettez `YAW_SIGN=-1` dans le fichier `.env` |
+| Le drone suit n'importe quel visage | Votre enrôlement a échoué : supprimez le dossier `data/face_owner` et relancez |
+| Les boutons du gamepad ne marchent pas | Indices dans `.env` (FAILSAFE_BUTTON=10, AUTOPILOT_BUTTON=9) ; testez avec un autre indice |
+| Rien ne se passe quand j'appuie sur `t` | Regardez la console : « Backend pas encore connecté » = backend pas démarré |
 
 ## Sécurité
 
-- Testez d'abord en intérieur, dans un espace dégagé, hélices à l'œil.
-- Le failsafe peut être déclenché à tout instant : bouton gamepad, ou `Espace`.
-- Le watchdog envoie un `estop` dès que le drone ne répond plus au ping. Si le WiFi
-  est définitivement coupé, aucune commande ne peut plus atteindre le drone : les
-  firmwares de ces drones coupent les moteurs après quelques secondes sans signal RC
-  (le backend turbodrone émettant en continu, un arrêt du backend a le même effet).
-- `YAW_SIGN` permet d'inverser le sens de rotation si votre modèle réagit à l'envers.
+- Premier vol : intérieur, espace dégagé, hélices libres, personne à proximité.
+- Le failsafe est accessible à tout instant (bouton 10, `Espace`).
+- **Watchdog WiFi** : le drone est pingé en continu ; en cas de perte de lien en vol,
+  un `estop` est envoyé immédiatement. Si le WiFi est physiquement coupé, plus aucune
+  commande ne peut l'atteindre : les firmwares de ces drones coupent leurs moteurs
+  d'eux-mêmes quelques secondes après la perte du signal RC (le backend émettant en
+  continu, fermer le backend/le PC a le même effet).
+- `REACQUIRE_TIMEOUT`, gains de suivi et vitesse de rotation : tout est réglable dans `.env`.
 
 ## Architecture
 
 | Fichier | Rôle |
 |---|---|
+| `launcher.py` + `start.bat` | Installation et démarrage en un clic |
 | `main.py` | Boucle principale, priorité failsafe > manuel > autopilote |
 | `autopilot.py` | Machine à états : SEARCH / TRACK / REACQUIRE |
-| `face_recog.py` | Détection + reconnaissance faciale (LBPH) |
-| `gamepad.py` | Lecture du gamepad, reprise manuelle |
+| `face_recog.py` | Détection + reconnaissance faciale (LBPH, OpenCV contrib) |
+| `gamepad.py` | Lecture du gamepad (auto-calibrée), reprise manuelle |
 | `link.py` | WebSocket de commande vers turbodrone, flux MJPEG, watchdog WiFi |
-| `enroll.py` | Enregistrement de votre visage |
-| `tests/` | Tests unitaires de la logique de vol |
+| `enroll.py` | Enrôlement de votre visage (depuis le drone ou la webcam) |
+| `tests/` | Tests unitaires + test d'intégration avec faux backend |
 
 ```bash
 python -m pytest tests/ -q
 ```
 
-## Lancement en un clic
+## Utilisation avancée (sans le lanceur)
 
-Double-cliquez sur **start.bat** (Windows) ou **start.command** (macOS) — ou `./start.sh` sur Linux.
-Le lanceur `launcher.py` fait tout :
-
-1. crée le venv et installe les dépendances (turbodrone inclus, cloné automatiquement si absent) ;
-2. vous demande une seule fois votre modèle de drone et écrit les `.env` ;
-3. démarre le backend turbodrone ;
-4. lance l enrôlement de votre visage si nécessaire ;
-5. démarre le pilotage.
-
-Pré-requis : drone allumé, PC connecté au WiFi du drone, gamepad branché, Python 3.10+ et git installés.
+```bash
+python -m venv venv && source venv/bin/activate     # Windows : venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                 # Windows : copy .env.example .env
+# démarrez le backend turbodrone vous-même, puis :
+python enroll.py --source drone --count 30   # ou --source webcam
+python main.py
+```

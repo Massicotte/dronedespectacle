@@ -39,11 +39,7 @@ class Config:
     yaw_sign: float = field(default_factory=lambda: _f("YAW_SIGN", 1.0))
 
     gamepad_deadzone: float = field(default_factory=lambda: _f("GAMEPAD_DEADZONE", 0.12))
-    gamepad_yaw_axis: int = field(default_factory=lambda: _i("GAMEPAD_YAW_AXIS", 0))
-    gamepad_throttle_axis: int = field(default_factory=lambda: _i("GAMEPAD_THROTTLE_AXIS", 1))
-    gamepad_pitch_axis: int = field(default_factory=lambda: _i("GAMEPAD_PITCH_AXIS", 3))
-    gamepad_roll_axis: int = field(default_factory=lambda: _i("GAMEPAD_ROLL_AXIS", 2))
-    failsafe_button: int = field(default_factory=lambda: _i("FAILSAFE_BUTTON", 8))
+    failsafe_button: int = field(default_factory=lambda: _i("FAILSAFE_BUTTON", 10))
     autopilot_button: int = field(default_factory=lambda: _i("AUTOPILOT_BUTTON", 9))
     manual_resume_delay: float = field(default_factory=lambda: _f("MANUAL_RESUME_DELAY", 1.5))
 
